@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NISM XV Mock Test Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">XV</div>
+        <div>
+          <h1>NISM Mock</h1>
+          <p>Research Analyst</p>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-btn active" data-screen="dashboard">Dashboard</button>
+        <button class="nav-btn" data-screen="practice">Practice</button>
+        <button class="nav-btn" data-screen="test">Mock Test</button>
+        <button class="nav-btn" data-screen="sources">Data Sources</button>
+        <button class="nav-btn" data-screen="performance">Performance</button>
+      </nav>
+
+      <div class="exam-card compact">
+        <span>Exam Pattern</span>
+        <strong>100 Marks • 120 Min</strong>
+        <small>60% pass • -0.25 wrong</small>
+      </div>
+    </aside>
+
+    <main>
+      <section id="dashboard" class="screen active">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">Exam-oriented practice platform</p>
+            <h2>NISM-Series-XV Research Analyst Mock Test</h2>
+            <p class="hero-text">Give chapter-wise practice, full mock tests, review wrong answers, and import more questions from external JSON/CSV or Google Sheets CSV link.</p>
+            <div class="hero-actions">
+              <button class="primary" onclick="startFullMock()">Start Full Mock</button>
+              <button class="secondary" onclick="showScreen('practice')">Chapter Practice</button>
+            </div>
+          </div>
+          <div class="score-ring">
+            <span id="lastScore">--</span>
+            <small>Last Score</small>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <div class="stat-card blue"><span>Total Questions</span><strong id="totalQuestions">0</strong><small>Loaded in question bank</small></div>
+          <div class="stat-card green"><span>Best Score</span><strong id="bestScore">--</strong><small>Saved locally</small></div>
+          <div class="stat-card amber"><span>Weak Chapter</span><strong id="weakChapter">--</strong><small>Based on attempts</small></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>High-weight chapters to prioritize</h3>
+            <span class="pill">Exam strategy</span>
+          </div>
+          <div id="weightageList" class="weightage-list"></div>
+        </div>
+      </section>
+
+      <section id="practice" class="screen">
+        <div class="screen-head">
+          <div>
+            <p class="eyebrow">Chapter-wise preparation</p>
+            <h2>Practice Mode</h2>
+          </div>
+          <button class="secondary" onclick="resetSession()">Reset</button>
+        </div>
+        <div class="panel controls">
+          <label>Chapter
+            <select id="chapterSelect"></select>
+          </label>
+          <label>Difficulty
+            <select id="difficultySelect">
+              <option value="All">All</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </label>
+          <label>No. of questions
+            <input id="practiceCount" type="number" min="1" value="15" />
+          </label>
+          <button class="primary" onclick="startPractice()">Start Practice</button>
+          <button class="secondary" onclick="startWrongOnly()">Retry Wrong</button>
+        </div>
+        <div id="practiceMount"></div>
+      </section>
+
+      <section id="test" class="screen">
+        <div class="screen-head">
+          <div>
+            <p class="eyebrow">Timed attempt</p>
+            <h2>Mock Test</h2>
+          </div>
+          <div class="timer" id="timer">120:00</div>
+        </div>
+        <div class="panel controls">
+          <label>Mock length
+            <select id="mockLength">
+              <option value="100">Full Mock - 100 Q</option>
+              <option value="50">Mini Mock - 50 Q</option>
+              <option value="25">Quick Mock - 25 Q</option>
+            </select>
+          </label>
+          <label>Timer minutes
+            <input id="timerMinutes" type="number" value="120" min="5" />
+          </label>
+          <button class="primary" onclick="startFullMock()">Start Mock</button>
+          <button class="danger" onclick="submitSession()">Submit</button>
+        </div>
+        <div id="testMount"></div>
+      </section>
+
+      <section id="sources" class="screen">
+        <div class="screen-head">
+          <div>
+            <p class="eyebrow">Question bank manager</p>
+            <h2>Pull Data from External Source</h2>
+          </div>
+          <button class="secondary" onclick="restoreDefaultQuestions()">Restore Default Bank</button>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Import from external URL</h3>
+            <p class="muted">Paste a public JSON or CSV URL. Google Sheets works when published as CSV. Browser CORS must allow access.</p>
+            <input id="externalUrl" class="full-input" placeholder="https://example.com/questions.json or Google Sheet CSV URL" />
+            <button class="primary wide" onclick="loadExternalUrl()">Load Questions</button>
+          </div>
+          <div class="panel">
+            <h3>Import local file</h3>
+            <p class="muted">Upload a JSON or CSV question file using the template format.</p>
+            <input id="fileInput" type="file" accept=".json,.csv" />
+            <button class="secondary wide" onclick="loadLocalFile()">Import File</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Required data format</h3>
+            <span class="pill">CSV / JSON</span>
+          </div>
+          <pre class="code-sample">CSV columns:
+id,chapter,difficulty,caseText,question,optionA,optionB,optionC,optionD,answer,explanation,source
+
+JSON object:
+{
+  "id": "Q001",
+  "chapter": "Chapter 8 - Financial Analysis",
+  "difficulty": "Medium",
+  "caseText": "Optional case passage",
+  "question": "Question text?",
+  "options": ["A", "B", "C", "D"],
+  "answerIndex": 1,
+  "explanation": "Why this answer is correct",
+  "source": "Your source"
+}</pre>
+        </div>
+        <div id="sourceStatus" class="toast hidden"></div>
+      </section>
+
+      <section id="performance" class="screen">
+        <div class="screen-head">
+          <div>
+            <p class="eyebrow">Score analysis</p>
+            <h2>Performance</h2>
+          </div>
+          <button class="danger" onclick="clearPerformance()">Clear History</button>
+        </div>
+        <div id="performanceMount"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
